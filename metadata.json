@@ -1,0 +1,6 @@
+{
+  "name": "Forno & Banco POS",
+  "description": "Punto cassa touchscreen per panificio, pizzeria al taglio e gastronomia da asporto con gestione peso, note laboratorio, IVA ventilata, lettura codici a barre e chiusura giornaliera.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
