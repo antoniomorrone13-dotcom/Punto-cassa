@@ -57,6 +57,9 @@ export const ComandaModal: React.FC<ComandaModalProps> = ({
   });
 
   const hasDedicatedPrinter = Boolean(comandaPrinter?.enabled);
+  const isLanOnlyMode =
+    comandaPrinter?.protocol === 'custom-p3l-lan' &&
+    comandaPrinter?.fallbackToRawBt !== true;
   const canNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
@@ -275,9 +278,7 @@ export const ComandaModal: React.FC<ComandaModalProps> = ({
     setFeedback({
       ok: res.ok,
       text: res.message,
-      showFallbacks:
-        !res.ok &&
-        Boolean(res.needsLocalBridge || comandaPrinter.protocol === 'custom-p3l-lan'),
+      showFallbacks: !res.ok && !isLanOnlyMode && Boolean(res.needsLocalBridge),
     });
   };
 
@@ -437,7 +438,9 @@ export const ComandaModal: React.FC<ComandaModalProps> = ({
           >
             Chiudi
           </button>
-          {hasDedicatedPrinter && comandaPrinter?.protocol !== 'system-print' && (
+          {hasDedicatedPrinter &&
+            comandaPrinter?.protocol !== 'system-print' &&
+            !isLanOnlyMode && (
             <button
               type="button"
               onClick={() => triggerSystemPrint()}

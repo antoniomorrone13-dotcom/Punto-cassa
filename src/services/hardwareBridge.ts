@@ -1493,7 +1493,7 @@ export async function sendComandaToPrinter(
       typeof config.port === 'number' && Number.isInteger(config.port) && config.port > 0
         ? config.port
         : 9100;
-    const allowRawBtFallback = config.fallbackToRawBt !== false;
+    const allowRawBtFallback = config.fallbackToRawBt === true;
 
     const { bytes: escPosBytes, base64: escPosBase64 } = buildComandaEscPosPayload(
       config,

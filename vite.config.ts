@@ -71,6 +71,41 @@ function legacyChromeCssCompat(): Plugin {
       ) {
         return;
       }
+
+      // In Vite dev mode, vite:css-post wraps CSS into a JS module containing
+      // `import { updateStyle as ... }` and `const __vite__css = "..."`.
+      const viteCssVarMatch = code.match(
+        /const __vite__css = ("(?:\\.|[^"\\])*")/
+      );
+      if (viteCssVarMatch) {
+        const rawCss = JSON.parse(viteCssVarMatch[1]) as string;
+        const downleveled = downlevelCssForLegacyChrome(rawCss, cleanId, isBuild);
+        return {
+          code: code.replace(viteCssVarMatch[1], () => JSON.stringify(downleveled)),
+          map: null,
+        };
+      }
+
+      const inlineDefaultMatch = code.match(
+        /^\s*export default ("(?:\\.|[^"\\])*")\s*;?\s*$/
+      );
+      if (inlineDefaultMatch) {
+        const rawCss = JSON.parse(inlineDefaultMatch[1]) as string;
+        const downleveled = downlevelCssForLegacyChrome(rawCss, cleanId, isBuild);
+        return {
+          code: `export default ${JSON.stringify(downleveled)}`,
+          map: null,
+        };
+      }
+
+      // Never pass already-compiled JS modules to Lightning CSS.
+      if (
+        /^\s*(?:import|export)\s+/.test(code) ||
+        code.includes('__vite__updateStyle')
+      ) {
+        return;
+      }
+
       return {
         code: downlevelCssForLegacyChrome(code, cleanId, isBuild),
         map: null,

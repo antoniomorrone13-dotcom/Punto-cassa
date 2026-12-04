@@ -262,14 +262,25 @@ export default function App() {
         },
         comandaPrinter: (() => {
           const savedCmd = saved.connections?.comandaPrinter;
-          const isOldPlaceholder =
-            !savedCmd ||
-            (!savedCmd.enabled &&
-              savedCmd.protocol === 'epson-epos-xml' &&
-              savedCmd.endpointUrl === 'http://127.0.0.1:8081/comanda' &&
-              !savedCmd.ipAddress);
-          if (isOldPlaceholder) {
-            return { ...DEFAULT_HARDWARE_CONNECTIONS.comandaPrinter! };
+          const migrationKey = 'panificio_p3l_lan_only_v1';
+          let needsLanOnlyMigration = false;
+          try {
+            if (localStorage.getItem(migrationKey) !== '1') {
+              localStorage.setItem(migrationKey, '1');
+              needsLanOnlyMigration = true;
+            }
+          } catch {
+            needsLanOnlyMigration = false;
+          }
+          if (needsLanOnlyMigration || !savedCmd) {
+            return {
+              ...DEFAULT_HARDWARE_CONNECTIONS.comandaPrinter!,
+              enabled: true,
+              protocol: 'custom-p3l-lan',
+              ipAddress: '192.168.16.95',
+              port: 9100,
+              fallbackToRawBt: false,
+            };
           }
           return {
             ...DEFAULT_HARDWARE_CONNECTIONS.comandaPrinter!,
@@ -938,10 +949,12 @@ export default function App() {
       return;
     }
 
+    const isLanOnly =
+      printer.protocol === 'custom-p3l-lan' && printer.fallbackToRawBt !== true;
     setComandaModalInitialFeedback({
       ok: false,
       text: res.message,
-      showFallbacks: Boolean(res.needsLocalBridge || printer.protocol === 'custom-p3l-lan'),
+      showFallbacks: !isLanOnly && Boolean(res.needsLocalBridge),
     });
     setIsComandaOpen(true);
   };

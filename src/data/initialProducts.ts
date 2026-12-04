@@ -36,7 +36,7 @@ export const DEFAULT_HARDWARE_CONNECTIONS: HardwareConnections = {
     endpointUrl: '',
     serialBaudRate: 9600,
     autoCut: true,
-    fallbackToRawBt: true,
+    fallbackToRawBt: false,
   },
   posBancomat: {
     enabled: false,

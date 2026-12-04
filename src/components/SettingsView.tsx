@@ -1210,7 +1210,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         <label className="flex items-start gap-2 cursor-pointer select-none rounded-lg border border-amber-200 bg-white px-2.5 py-2">
                           <input
                             type="checkbox"
-                            checked={connectionsDraft.comandaPrinter?.fallbackToRawBt ?? true}
+                            checked={connectionsDraft.comandaPrinter?.fallbackToRawBt ?? false}
                             onChange={(e) =>
                               updateConnections((prev) => ({
                                 ...prev,
@@ -1228,7 +1228,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                               Usa RawBT automaticamente se la LAN diretta non è raggiungibile
                             </strong>
                             <span className="block text-stone-500 mt-0.5">
-                              Disattiva per forzare esclusivamente la stampa diretta via LAN (richiede server locale o Bridge PC).
+                              Disattivato di default: stampa esclusivamente via LAN su IP {connectionsDraft.comandaPrinter?.ipAddress || '192.168.16.95'}:{connectionsDraft.comandaPrinter?.port || 9100}.
                             </span>
                           </span>
                         </label>
